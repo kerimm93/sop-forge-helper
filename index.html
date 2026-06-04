@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SOP Forge Helper</title>
+  <style>
+    :root {
+      --bg: #111110;
+      --bg-mid: #161614;
+      --surface: #1c1c1a;
+      --surface-2: #222220;
+      --surface-3: #2a2a27;
+      --border: #2c2c29;
+      --border-mid: #3a3a36;
+      --ink: #e6e4dc;
+      --ink-mid: #aaa79b;
+      --ink-dim: #5d5a50;
+      --accent: #c4b48e;
+      --accent-2: #7e6a9e;
+      --green: #6a9870;
+      --red: #9e5a52;
+      --blue: #6282a0;
+      --orange: #b07848;
+      --shadow: rgba(0,0,0,0.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --r: 10px;
+      --touch: 44px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 10%, rgba(126, 106, 158, 0.14), transparent 45%),
+        radial-gradient(ellipse at 90% 0%, rgba(196, 180, 142, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      line-height: 1.45;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    #app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 14px 70px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(126,106,158,0.22), rgba(196,180,142,0.08));
+      border: 1px solid var(--border-mid);
+      border-radius: 16px;
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 2.25rem);
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--ink-mid);
+      max-width: 780px;
+    }
+
+    .danger-zone {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      min-height: var(--touch);
+      padding: 10px 14px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 9px 9px 0 0;
+      background: transparent;
+      color: var(--ink-mid);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(196,180,142,0.08);
+    }
+
+    .panel-wrap {
+      background: rgba(28,28,26,0.96);
+      border: 1px solid var(--border);
+      border-top: 0;
+      border-radius: 0 0 14px 14px;
+      padding: 16px;
+      min-height: 460px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn .16s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--r);
+      padding: 14px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted { color: var(--ink-mid); }
+    .dim { color: var(--ink-dim); }
+    .mono { font-family: var(--mono); }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--ink-mid);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      min-height: var(--touch);
+      color: var(--ink);
+      background: rgba(0,0,0,0.24);
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 2px rgba(126,106,158,0.18);
+    }
+
+    textarea {
+      min-height: 260px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .prompt-box { min-height: 460px; }
+    .handoff-box { min-height: 360px; }
+
+    .file-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      color: var(--ink-mid);
+      background: rgba(0,0,0,0.2);
+      border: 1px dashed var(--border-mid);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: var(--touch);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      min-height: var(--touch);
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 9px;
+      font-weight: 850;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--ink);
+      background: var(--surface-3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #9f8e64); color: #18130b; }
+    .btn.secondary { background: linear-gradient(135deg, var(--accent-2), #594a72); }
+    .btn.success { background: linear-gradient(135deg, var(--green), #4d7954); }
+    .btn.info { background: linear-gradient(135deg, var(--blue), #486a85); }
+    .btn.warn { background: linear-gradient(135deg, var(--orange), #7f5634); }
+    .btn.danger { background: linear-gradient(135deg, var(--red), #753f39); }
+    .btn.ghost { background: transparent; border: 1px solid var(--border-mid); box-shadow: none; color: var(--ink-mid); }
+    .btn.small { min-height: 36px; padding: 7px 10px; font-size: 0.86rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+
+    .notice {
+      padding: 11px 12px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: rgba(196,180,142,0.07);
+      color: var(--ink-mid);
+      font-size: 0.92rem;
+      margin: 10px 0;
+    }
+
+    .notice.info { border-left-color: var(--blue); background: rgba(98,130,160,0.08); }
+    .notice.success { border-left-color: var(--green); background: rgba(106,152,112,0.08); }
+    .notice.danger { border-left-color: var(--red); background: rgba(158,90,82,0.09); }
+    .notice.warn { border-left-color: var(--orange); background: rgba(176,120,72,0.08); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat {
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--ink-mid);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .candidate-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border-mid);
+      background: rgba(0,0,0,0.14);
+      color: var(--ink-mid);
+      border-radius: 999px;
+      padding: 7px 11px;
+      min-height: 36px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+    .pill.active { color: #15120b; background: var(--accent); border-color: var(--accent); }
+
+    .candidate-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .candidate {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      padding: 13px;
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--border-mid);
+      border-radius: 12px;
+    }
+
+    .candidate.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(196,180,142,0.12);
+    }
+
+    .candidate input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 4px;
+      accent-color: var(--accent);
+    }
+
+    .candidate h3 {
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    .candidate p { margin: 7px 0; color: var(--ink-mid); }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 6px 10px;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .kv b { color: var(--accent); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(126,106,158,0.16);
+      border: 1px solid rgba(126,106,158,0.35);
+      color: var(--ink-mid);
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+    .tag.high { background: rgba(106,152,112,0.16); border-color: rgba(106,152,112,0.4); color: #cde5d0; }
+    .tag.medium { background: rgba(176,120,72,0.14); border-color: rgba(176,120,72,0.4); color: #ead1bd; }
+    .tag.low { background: rgba(98,130,160,0.14); border-color: rgba(98,130,160,0.4); color: #c7d7e4; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--ink-dim);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    #toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 20;
+      max-width: min(520px, calc(100vw - 36px));
+      padding: 12px 15px;
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface-3);
+      border: 1px solid var(--border-mid);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all .18s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 840px) {
+      .topbar, .grid, .two-col { grid-template-columns: 1fr; }
+      .danger-zone { justify-content: flex-start; }
+      .panel-wrap { padding: 12px; }
+      .stats { grid-template-columns: 1fr; }
+      .kv { grid-template-columns: 1fr; }
+      .file-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>⚒️ SOP Forge Helper</h1>
+        <p>Temporäre Werkbank: ChatGPT-JSON rein, Analyse-Prompt raus, Handoff rein, Kandidaten auswählen, SOP-Prompt raus. Nichts wird dauerhaft gespeichert.</p>
+      </div>
+      <div class="danger-zone">
+        <button class="btn danger" onclick="clearWorkspace()">Workspace leeren</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="App Tabs">
+      <button class="tab-btn active" data-tab="export" onclick="switchTab('export')">1 · Export</button>
+      <button class="tab-btn" data-tab="analysis" onclick="switchTab('analysis')">2 · Analyse-Prompt</button>
+      <button class="tab-btn" data-tab="handoff" onclick="switchTab('handoff')">3 · Handoff</button>
+      <button class="tab-btn" data-tab="candidates" onclick="switchTab('candidates')">4 · Kandidaten</button>
+      <button class="tab-btn" data-tab="sop" onclick="switchTab('sop')">5 · SOP-Prompt</button>
+    </nav>
+
+    <main class="panel-wrap">
+      <section id="panel-export" class="panel active">
+        <div class="grid">
+          <div class="card">
+            <h2 class="section-title">📥 ChatGPT-JSON laden</h2>
+            <div class="notice info">Lade entweder eine exportierte Chat-JSON-Datei hoch oder füge JSON direkt ein. Der Prototyp speichert den Rohinhalt nicht dauerhaft. Unterstützt jetzt auch message-array Exporte mit role + contents.</div>
+
+            <div class="file-row">
+              <div>
+                <label for="jsonFile">JSON-Datei</label>
+                <input id="jsonFile" type="file" accept=".json,application/json,text/json" onchange="loadJsonFile(event)">
+              </div>
+              <button class="btn ghost" onclick="clearExportInput()">Eingabe leeren</button>
+            </div>
+
+            <label for="sourceJson">Oder JSON hier einfügen</label>
+            <textarea id="sourceJson" spellcheck="false" placeholder="ChatGPT-JSON-Export hier einfügen…"></textarea>
+
+            <div class="actions">
+              <button class="btn primary" onclick="prepareExport()">Export vorbereiten</button>
+              <button class="btn secondary" onclick="insertTinyDemoExport()">Demo-Export einfügen</button>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h2 class="section-title">📊 Erkannte Daten</h2>
+            <div id="exportStatus" class="notice">Noch kein Export vorbereitet.</div>
+
+            <div id="conversationPickerWrap" style="display:none">
+              <label for="conversationPicker">Chat auswählen</label>
+              <select id="conversationPicker" onchange="selectConversation(this.value)"></select>
+            </div>
+
+            <div id="metaStats" class="stats"></div>
+            <div class="actions">
+              <button id="goAnalysisBtn" class="btn info" disabled onclick="switchTab('analysis')">Weiter zum Analyse-Prompt</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panel-analysis" class="panel">
+        <div class="grid">
+          <div class="card">
+            <h2 class="section-title">🧪 Analyse-Prompt</h2>
+            <div class="notice info">Kopiere diesen Prompt in einen ChatGPT-Chat. ChatGPT soll daraus ein <span class="mono">sop-forge-analysis-v1</span>-Handoff-JSON erzeugen.</div>
+            <label for="analysisPrompt">Prompt</label>
+            <textarea id="analysisPrompt" class="prompt-box" spellcheck="false" placeholder="Bereite zuerst einen Export vor…"></textarea>
+            <div class="actions">
+              <button class="btn primary" onclick="copyById('analysisPrompt')">Analyse-Prompt kopieren</button>
+              <button class="btn secondary" onclick="rebuildAnalysisPrompt()">Prompt neu erzeugen</button>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h2 class="section-title">⚙️ Prompt-Optionen</h2>
+            <label for="transcriptLimit">Max. Transcript-Zeichen</label>
+            <input id="transcriptLimit" type="number" min="5000" step="5000" value="120000" onchange="rebuildAnalysisPrompt()">
+            <div class="notice warn">Bei sehr langen Chats ist ein Zeichenlimit sinnvoll. Der Prompt markiert automatisch, wenn das Transcript gekürzt wurde.</div>
+            <div id="analysisInfo" class="notice">Noch kein Analyse-Prompt erzeugt.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panel-handoff" class="panel">
+        <div class="grid">
+          <div class="card">
+            <h2 class="section-title">📦 Handoff-JSON importieren</h2>
+            <div class="notice info">Füge hier das JSON ein, das ChatGPT nach dem Analyse-Prompt zurückgibt. Code-Fences werden automatisch entfernt.</div>
+            <label for="handoffJson">Handoff-JSON</label>
+            <textarea id="handoffJson" class="handoff-box" spellcheck="false" placeholder='{"format":"sop-forge-analysis-v1","candidates":[...]}'></textarea>
+            <div class="actions">
+              <button class="btn primary" onclick="importHandoff()">Handoff prüfen & importieren</button>
+              <button class="btn secondary" onclick="insertDemoHandoff()">Demo-Handoff einfügen</button>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h2 class="section-title">✅ Importstatus</h2>
+            <div id="handoffStatus" class="notice">Noch kein Handoff importiert.</div>
+            <div id="handoffStats" class="stats"></div>
+            <div class="actions">
+              <button id="goCandidatesBtn" class="btn info" disabled onclick="switchTab('candidates')">Kandidaten prüfen</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="panel-candidates" class="panel">
+        <div class="card">
+          <h2 class="section-title">🧩 SOP-Kandidaten auswählen</h2>
+          <div class="candidate-toolbar">
+            <div class="pills">
+              <button class="pill active" data-filter="all" onclick="setFilter('all')">Alle</button>
+              <button class="pill" data-filter="selected" onclick="setFilter('selected')">Ausgewählt</button>
+              <button class="pill" data-filter="high" onclick="setFilter('high')">Hohes Potenzial</button>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button class="btn small ghost" onclick="selectAllVisible(true)">Sichtbare auswählen</button>
+              <button class="btn small ghost" onclick="selectAllVisible(false)">Sichtbare abwählen</button>
+              <button class="btn small info" onclick="switchTab('sop')">SOP-Prompt bauen</button>
+            </div>
+          </div>
+          <div id="candidateSummary" class="notice">Noch keine Kandidaten importiert.</div>
+          <div id="candidateList" class="candidate-list"></div>
+        </div>
+      </section>
+
+      <section id="panel-sop" class="panel">
+        <div class="grid">
+          <div class="card">
+            <h2 class="section-title">📝 SOP-Generierungs-Prompt</h2>
+            <div class="notice info">Kopiere diesen Prompt in denselben Chat, der die Analyse gemacht hat. Er arbeitet nur mit den ausgewählten Kandidaten.</div>
+            <label for="sopPrompt">Prompt</label>
+            <textarea id="sopPrompt" class="prompt-box" spellcheck="false" placeholder="Wähle zuerst Kandidaten aus…"></textarea>
+            <div class="actions">
+              <button class="btn primary" onclick="copyById('sopPrompt')">SOP-Prompt kopieren</button>
+              <button class="btn secondary" onclick="rebuildSopPrompt()">Prompt neu erzeugen</button>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h2 class="section-title">⚙️ Ausgabe</h2>
+            <div class="two-col">
+              <div>
+                <label for="outputMode">Format</label>
+                <select id="outputMode" onchange="rebuildSopPrompt()">
+                  <option value="markdown-files">Markdown-Dateien</option>
+                  <option value="codeblocks">Einzelne Codeblöcke</option>
+                  <option value="canvas">Obsidian Canvas/Canvas-Plan</option>
+                </select>
+              </div>
+              <div>
+                <label for="outputLanguage">Sprache</label>
+                <select id="outputLanguage" onchange="rebuildSopPrompt()">
+                  <option value="de">Deutsch</option>
+                  <option value="en">Englisch</option>
+                </select>
+              </div>
+            </div>
+            <div id="sopInfo" class="notice">Noch kein SOP-Prompt erzeugt.</div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">Prototyp v0.2 · Flüchtiger Runtime-State · Kein localStorage · Keine API · Kein Sync · flexibler Export-Parser</p>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    var WORK = defaultWork();
+    var pendingSourceFilename = '';
+    var currentTab = 'export';
+    var currentFilter = 'all';
+
+    function defaultWork() {
+      return {
+        rawText: '',
+        sourceFilename: '',
+        parsed: null,
+        conversations: [],
+        selectedConversationIndex: 0,
+        meta: null,
+        messages: [],
+        transcript: '',
+        analysisPrompt: '',
+        handoff: null,
+        candidates: []
+      };
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
+      document.querySelectorAll('.panel').forEach(function(panel) {
+        panel.classList.remove('active');
+      });
+      var target = document.getElementById('panel-' + tab);
+      if (target) target.classList.add('active');
+      if (tab === 'analysis') rebuildAnalysisPrompt();
+      if (tab === 'sop') rebuildSopPrompt();
+    }
+
+    function esc(s) {
+      if (s === null || s === undefined) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(function() { t.classList.remove('show'); }, 2600);
+    }
+
+    function cleanCodeFence(text) {
+      var s = String(text || '').trim();
+      if (s.startsWith('```')) {
+        s = s.replace(/^```(?:json|javascript|js|text)?\s*/i, '').replace(/```$/i, '').trim();
+      }
+      return s;
+    }
+
+    function loadJsonFile(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      pendingSourceFilename = file.name || '';
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('sourceJson').value = e.target.result || '';
+        toast('Datei geladen: ' + file.name);
+      };
+      reader.onerror = function() { toast('Datei konnte nicht gelesen werden.'); };
+      reader.readAsText(file);
+    }
+
+    function clearExportInput() {
+      document.getElementById('sourceJson').value = '';
+      document.getElementById('jsonFile').value = '';
+      pendingSourceFilename = '';
+      toast('Export-Eingabe geleert.');
+    }
+
+    function prepareExport() {
+      var raw = document.getElementById('sourceJson').value.trim();
+      if (!raw) {
+        setExportStatus('danger', 'Bitte zuerst JSON einfügen oder eine Datei laden.');
+        return;
+      }
+
+      var parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        setExportStatus('danger', 'Ungültiges JSON: ' + e.message);
+        return;
+      }
+
+      var convs = detectConversations(parsed);
+      if (!convs.length) {
+        setExportStatus('danger', 'JSON ist gültig, aber ich konnte keinen ChatGPT-Chat erkennen. Unterstützt werden: ChatGPT conversation objects mit mapping, Objekte mit messages/chat_messages, Arrays solcher Conversations und Arrays einzelner Export-Messages mit role + contents/content.');
+        return;
+      }
+
+      WORK = defaultWork();
+      WORK.rawText = raw;
+      WORK.sourceFilename = pendingSourceFilename || '';
+      WORK.parsed = parsed;
+      WORK.conversations = convs;
+      WORK.selectedConversationIndex = 0;
+
+      renderConversationPicker();
+      loadConversation(0);
+      setExportStatus('success', 'Export vorbereitet. Du kannst jetzt den Analyse-Prompt erzeugen.');
+      document.getElementById('goAnalysisBtn').disabled = false;
+      toast('Export vorbereitet.');
+    }
+
+    function detectConversations(parsed) {
+      var filename = pendingSourceFilename || 'ChatGPT-Export';
+
+      if (Array.isArray(parsed)) {
+        var conversations = parsed.filter(looksLikeConversation);
+        if (conversations.length) return conversations;
+
+        if (looksLikeMessageArray(parsed)) {
+          return wrapMessageArrayAsConversations(parsed, filename);
+        }
+        return [];
+      }
+
+      if (looksLikeConversation(parsed)) return [parsed];
+
+      if (parsed && typeof parsed === 'object') {
+        var arrayFields = [
+          parsed.conversations,
+          parsed.chats,
+          parsed.items,
+          parsed.data,
+          parsed.results
+        ];
+
+        for (var i = 0; i < arrayFields.length; i++) {
+          var arr = arrayFields[i];
+          if (!Array.isArray(arr)) continue;
+
+          var convs = arr.filter(looksLikeConversation);
+          if (convs.length) return convs;
+
+          if (looksLikeMessageArray(arr)) {
+            return wrapMessageArrayAsConversations(arr, filename);
+          }
+        }
+
+        if (parsed.conversation && looksLikeConversation(parsed.conversation)) {
+          return [parsed.conversation];
+        }
+
+        if (parsed.current_node && parsed.mapping && typeof parsed.mapping === 'object') {
+          return [parsed];
+        }
+      }
+
+      return [];
+    }
+
+    function looksLikeConversation(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      if (obj.mapping && typeof obj.mapping === 'object') return true;
+      if (Array.isArray(obj.messages)) return true;
+      if (Array.isArray(obj.chat_messages)) return true;
+      return false;
+    }
+
+    function looksLikeExportMessage(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      if (!obj.role && !(obj.author && obj.author.role)) return false;
+      if (typeof obj.content === 'string') return true;
+      if (obj.content && typeof obj.content === 'object') return true;
+      if (Array.isArray(obj.contents)) return true;
+      if (typeof obj.text === 'string') return true;
+      if (typeof obj.message === 'string') return true;
+      return false;
+    }
+
+    function looksLikeMessageArray(arr) {
+      if (!Array.isArray(arr) || !arr.length) return false;
+      var matches = 0;
+      var checked = Math.min(arr.length, 20);
+      for (var i = 0; i < checked; i++) {
+        if (looksLikeExportMessage(arr[i])) matches++;
+      }
+      return matches >= Math.max(1, Math.ceil(checked * 0.5));
+    }
+
+    function wrapMessageArrayAsConversations(messages, filename) {
+      var groups = {};
+      var order = [];
+      messages.forEach(function(msg, idx) {
+        if (!looksLikeExportMessage(msg)) return;
+        var key = msg.chatGroupId || msg.conversation_id || msg.conversationId || msg.thread_id || msg.threadId || '__single_chat__';
+        if (!groups[key]) {
+          groups[key] = [];
+          order.push(key);
+        }
+        msg._sopForgeOriginalIndex = idx;
+        groups[key].push(msg);
+      });
+
+      return order.map(function(key, idx) {
+        var list = groups[key] || [];
+        return {
+          title: deriveTitleFromMessages(list, filename, idx),
+          name: deriveTitleFromMessages(list, filename, idx),
+          messages: list,
+          _detectedFormat: 'message-array',
+          _groupKey: key
+        };
+      });
+    }
+
+    function deriveTitleFromMessages(messages, filename, idx) {
+      var base = (filename || 'ChatGPT-Export').replace(/\.json$/i, '');
+      for (var i = 0; i < (messages || []).length; i++) {
+        var msg = messages[i] || {};
+        if (msg.title) return msg.title;
+        if (msg.chatTitle) return msg.chatTitle;
+        if (msg.conversation_title) return msg.conversation_title;
+        if ((msg.role === 'user' || (msg.author && msg.author.role === 'user'))) {
+          var t = extractGenericMessageText(msg).replace(/\s+/g, ' ').trim();
+          if (t) return t.slice(0, 80) + (t.length > 80 ? '…' : '');
+        }
+      }
+      if (idx > 0) return base + ' · Chat ' + (idx + 1);
+      return base;
+    }
+
+    function renderConversationPicker() {
+      var wrap = document.getElementById('conversationPickerWrap');
+      var sel = document.getElementById('conversationPicker');
+      sel.innerHTML = '';
+      if (WORK.conversations.length <= 1) {
+        wrap.style.display = 'none';
+        return;
+      }
+      WORK.conversations.forEach(function(conv, idx) {
+        var opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = (idx + 1) + ' · ' + (conv.title || conv.name || 'Unbenannter Chat');
+        sel.appendChild(opt);
+      });
+      wrap.style.display = 'block';
+    }
+
+    function selectConversation(value) {
+      var idx = parseInt(value, 10);
+      if (isNaN(idx) || idx < 0 || idx >= WORK.conversations.length) return;
+      loadConversation(idx);
+      rebuildAnalysisPrompt();
+      toast('Chat ausgewählt.');
+    }
+
+    function loadConversation(idx) {
+      WORK.selectedConversationIndex = idx;
+      var conv = WORK.conversations[idx];
+      WORK.messages = extractMessages(conv);
+      WORK.transcript = buildTranscript(WORK.messages);
+      WORK.meta = buildMeta(conv, WORK.messages, WORK.transcript);
+      renderMeta();
+      rebuildAnalysisPrompt();
+    }
+
+    function extractMessages(conv) {
+      if (!conv || typeof conv !== 'object') return [];
+      var out = [];
+
+      if (conv.mapping && typeof conv.mapping === 'object') {
+        Object.keys(conv.mapping).forEach(function(key) {
+          var node = conv.mapping[key] || {};
+          var msg = node.message;
+          if (!msg || !msg.content) return;
+          var text = extractMessageText(msg.content);
+          if (!text) return;
+          var role = (msg.author && msg.author.role) || 'unknown';
+          out.push({
+            id: key,
+            role: role,
+            text: text,
+            createTime: msg.create_time || node.create_time || 0
+          });
+        });
+      } else if (Array.isArray(conv.messages)) {
+        conv.messages.forEach(function(msg, idx) {
+          var text = extractGenericMessageText(msg);
+          if (!text) return;
+          out.push({
+            id: msg.id || String(idx),
+            role: msg.role || (msg.author && msg.author.role) || 'unknown',
+            text: text,
+            createTime: msg.create_time || msg.created_at || msg.timestamp || idx
+          });
+        });
+      } else if (Array.isArray(conv.chat_messages)) {
+        conv.chat_messages.forEach(function(msg, idx) {
+          var text = extractGenericMessageText(msg);
+          if (!text) return;
+          out.push({
+            id: msg.id || String(idx),
+            role: msg.role || (msg.author && msg.author.role) || 'unknown',
+            text: text,
+            createTime: msg.create_time || msg.created_at || msg.timestamp || idx
+          });
+        });
+      }
+
+      out.sort(function(a, b) {
+        var aa = Number(a.createTime) || 0;
+        var bb = Number(b.createTime) || 0;
+        return aa - bb;
+      });
+      return out;
+    }
+
+    function extractMessageText(content) {
+      if (!content) return '';
+      if (Array.isArray(content.parts)) {
+        return content.parts.map(function(part) {
+          if (typeof part === 'string') return part;
+          if (part && typeof part === 'object') return part.text || part.content || '';
+          return '';
+        }).join('\n').trim();
+      }
+      if (typeof content.text === 'string') return content.text.trim();
+      if (typeof content === 'string') return content.trim();
+      return '';
+    }
+
+    function extractGenericMessageText(msg) {
+      if (!msg) return '';
+      if (typeof msg.content === 'string') return msg.content.trim();
+      if (msg.content) return extractMessageText(msg.content);
+      if (Array.isArray(msg.contents)) {
+        return msg.contents.map(function(part) {
+          if (!part) return '';
+          if (typeof part === 'string') return part;
+          if (typeof part.content === 'string') return part.content;
+          if (typeof part.text === 'string') return part.text;
+          if (part.type === 'attachment' && part.attachment && part.attachment.name) {
+            return '[Attachment: ' + part.attachment.name + ']';
+          }
+          return '';
+        }).filter(Boolean).join('\n').trim();
+      }
+      if (typeof msg.text === 'string') return msg.text.trim();
+      if (typeof msg.message === 'string') return msg.message.trim();
+      return '';
+    }
+
+    function buildTranscript(messages) {
+      return (messages || []).map(function(m, idx) {
+        var role = String(m.role || 'unknown').toUpperCase();
+        return '--- MESSAGE ' + (idx + 1) + ' · ' + role + ' ---\n' + m.text;
+      }).join('\n\n');
+    }
+
+    function buildMeta(conv, messages, transcript) {
+      var roles = {};
+      messages.forEach(function(m) { roles[m.role] = (roles[m.role] || 0) + 1; });
+      return {
+        title: conv.title || conv.name || WORK.sourceFilename || 'Unbenannter Chat',
+        detectedFormat: conv._detectedFormat || (conv.mapping ? 'mapping' : (Array.isArray(conv.messages) ? 'messages' : 'unknown')),
+        conversationCount: WORK.conversations.length,
+        messageCount: messages.length,
+        userCount: roles.user || 0,
+        assistantCount: roles.assistant || 0,
+        systemCount: roles.system || 0,
+        charCount: transcript.length,
+        estimatedTokens: Math.ceil(transcript.length / 4),
+        createTime: conv.create_time || conv.created_at || '',
+        updateTime: conv.update_time || conv.updated_at || ''
+      };
+    }
+
+    function renderMeta() {
+      var m = WORK.meta;
+      var box = document.getElementById('metaStats');
+      if (!m) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = '' +
+        statHtml(m.messageCount, 'Messages') +
+        statHtml(m.userCount, 'User') +
+        statHtml(m.assistantCount, 'Assistant') +
+        statHtml(formatNumber(m.charCount), 'Transcript-Zeichen') +
+        statHtml(formatNumber(m.estimatedTokens), 'Token-Schätzung') +
+        statHtml(m.conversationCount, 'Chats im JSON') +
+        statHtml(m.detectedFormat || 'unknown', 'Format');
+    }
+
+    function statHtml(value, label) {
+      return '<div class="stat"><strong>' + esc(value) + '</strong><span>' + esc(label) + '</span></div>';
+    }
+
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('de-DE');
+    }
+
+    function setExportStatus(kind, text) {
+      var el = document.getElementById('exportStatus');
+      el.className = 'notice ' + (kind || '');
+      el.textContent = text;
+    }
+
+    function rebuildAnalysisPrompt() {
+      if (!WORK.meta || !WORK.transcript) {
+        document.getElementById('analysisPrompt').value = '';
+        document.getElementById('analysisInfo').className = 'notice';
+        document.getElementById('analysisInfo').textContent = 'Noch kein Analyse-Prompt erzeugt.';
+        return;
+      }
+      var limit = parseInt(document.getElementById('transcriptLimit').value, 10) || 120000;
+      var transcript = WORK.transcript;
+      var truncated = false;
+      if (transcript.length > limit) {
+        transcript = transcript.slice(0, limit);
+        truncated = true;
+      }
+      var meta = {
+        title: WORK.meta.title,
+        messageCount: WORK.meta.messageCount,
+        userMessages: WORK.meta.userCount,
+        assistantMessages: WORK.meta.assistantCount,
+        transcriptCharactersOriginal: WORK.transcript.length,
+        transcriptCharactersIncluded: transcript.length,
+        transcriptWasTruncated: truncated
+      };
+
+      var prompt = [
+        'Du analysierst einen ChatGPT-Chat, der aus einem JSON-Export extrahiert wurde.',
+        '',
+        'Ziel:',
+        'Finde konkrete gelöste Probleme, Debugging-Fälle, Workflow-Probleme, App-Entscheidungen oder wiederholbare Lösungsmuster, aus denen sich Standardized Operational Procedures ableiten lassen.',
+        '',
+        'Wichtig:',
+        '- Extrahiere NICHT alles.',
+        '- Wähle nur Fälle, bei denen ein wiederholbares Verfahren erkennbar ist.',
+        '- Formuliere Kandidaten so, dass ich später entscheiden kann, ob daraus eine SOP werden soll.',
+        '- Erfinde keine Fälle, die im Chat nicht vorkommen.',
+        '- Gib am Ende ausschließlich gültiges JSON zurück. Kein Markdown, keine Code-Fences, kein Erklärungstext.',
+        '',
+        'JSON-Ausgabeformat:',
+        '{',
+        '  "format": "sop-forge-analysis-v1",',
+        '  "chatSummary": "Kurze Zusammenfassung des Chats",',
+        '  "candidates": [',
+        '    {',
+        '      "id": "kurzer-stabiler-slug",',
+        '      "title": "Kurzer Titel",',
+        '      "shortDescription": "1-2 Sätze",',
+        '      "problemSolved": "Welches konkrete Problem wurde gelöst?",',
+        '      "rootCause": "Warum entstand das Problem?",',
+        '      "solutionPattern": "Welches wiederholbare Lösungsmuster wurde verwendet?",',
+        '      "whyReusable": "Warum lohnt sich daraus eine SOP?",',
+        '      "contexts": ["coding", "debugging"],',
+        '      "sopPotential": "hoch|mittel|niedrig",',
+        '      "evidence": [',
+        '        { "source": "kurzer Hinweis auf die Chatstelle", "summary": "Was dort passiert ist" }',
+        '      ]',
+        '    }',
+        '  ]',
+        '}',
+        '',
+        'Chat-Metadaten:',
+        JSON.stringify(meta, null, 2),
+        '',
+        truncated ? 'Hinweis: Das Transcript wurde aus Längengründen gekürzt. Arbeite nur mit dem sichtbaren Material.' : 'Hinweis: Das Transcript ist vollständig im Prompt enthalten.',
+        '',
+        'CHAT-TRANSCRIPT:',
+        transcript
+      ].join('\n');
+
+      WORK.analysisPrompt = prompt;
+      document.getElementById('analysisPrompt').value = prompt;
+      document.getElementById('analysisInfo').className = 'notice ' + (truncated ? 'warn' : 'success');
+      document.getElementById('analysisInfo').textContent = truncated
+        ? 'Prompt erzeugt, aber Transcript wurde auf ' + formatNumber(limit) + ' Zeichen gekürzt.'
+        : 'Prompt erzeugt mit vollständigem Transcript.';
+    }
+
+    function importHandoff() {
+      var raw = cleanCodeFence(document.getElementById('handoffJson').value);
+      if (!raw) {
+        setHandoffStatus('danger', 'Bitte zuerst Handoff-JSON einfügen.');
+        return;
+      }
+
+      var data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        setHandoffStatus('danger', 'Ungültiges JSON: ' + e.message);
+        return;
+      }
+
+      var candidates = Array.isArray(data.candidates) ? data.candidates : [];
+      if (!candidates.length) {
+        setHandoffStatus('danger', 'JSON ist gültig, enthält aber kein candidates[] Array.');
+        return;
+      }
+
+      var warnings = [];
+      if (data.format !== 'sop-forge-analysis-v1') {
+        warnings.push('Format ist nicht sop-forge-analysis-v1. Import wird trotzdem versucht.');
+      }
+
+      WORK.handoff = data;
+      WORK.candidates = candidates.map(normalizeCandidate);
+      currentFilter = 'all';
+      renderFilterPills();
+      renderCandidates();
+      renderHandoffStats(warnings);
+      document.getElementById('goCandidatesBtn').disabled = false;
+      rebuildSopPrompt();
+      toast('Handoff importiert: ' + WORK.candidates.length + ' Kandidaten.');
+    }
+
+    function normalizeCandidate(c, idx) {
+      var title = c.title || c.suggestedSopTitle || ('Kandidat ' + (idx + 1));
+      return {
+        id: String(c.id || slugify(title) || ('cand_' + (idx + 1))),
+        title: title,
+        shortDescription: c.shortDescription || c.summary || '',
+        problemSolved: c.problemSolved || c.problem || '',
+        rootCause: c.rootCause || '',
+        solutionPattern: c.solutionPattern || c.solution || '',
+        whyReusable: c.whyReusable || '',
+        contexts: Array.isArray(c.contexts) ? c.contexts : [],
+        sopPotential: normalizePotential(c.sopPotential || c.priority || 'mittel'),
+        evidence: Array.isArray(c.evidence) ? c.evidence : [],
+        selected: false
+      };
+    }
+
+    function slugify(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 50);
+    }
+
+    function normalizePotential(p) {
+      var s = String(p || '').toLowerCase();
+      if (s.indexOf('hoch') >= 0 || s === 'high') return 'hoch';
+      if (s.indexOf('niedrig') >= 0 || s === 'low') return 'niedrig';
+      return 'mittel';
+    }
+
+    function setHandoffStatus(kind, text) {
+      var el = document.getElementById('handoffStatus');
+      el.className = 'notice ' + (kind || '');
+      el.textContent = text;
+    }
+
+    function renderHandoffStats(warnings) {
+      var high = WORK.candidates.filter(function(c) { return c.sopPotential === 'hoch'; }).length;
+      document.getElementById('handoffStats').innerHTML = '' +
+        statHtml(WORK.candidates.length, 'Kandidaten') +
+        statHtml(high, 'Hohes Potenzial') +
+        statHtml(0, 'Ausgewählt') +
+        statHtml((WORK.handoff && WORK.handoff.format) || 'unbekannt', 'Format');
+
+      var msg = 'Handoff importiert. Prüfe jetzt die Kandidaten und wähle nur die wirklich SOP-würdigen Fälle aus.';
+      if (warnings && warnings.length) msg = warnings.join(' ') + ' ' + msg;
+      setHandoffStatus(warnings && warnings.length ? 'warn' : 'success', msg);
+    }
+
+    function renderFilterPills() {
+      document.querySelectorAll('.pill').forEach(function(p) {
+        p.classList.toggle('active', p.getAttribute('data-filter') === currentFilter);
+      });
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      renderFilterPills();
+      renderCandidates();
+    }
+
+    function getVisibleCandidates() {
+      if (currentFilter === 'selected') return WORK.candidates.filter(function(c) { return c.selected; });
+      if (currentFilter === 'high') return WORK.candidates.filter(function(c) { return c.sopPotential === 'hoch'; });
+      return WORK.candidates.slice();
+    }
+
+    function renderCandidates() {
+      var list = document.getElementById('candidateList');
+      var summary = document.getElementById('candidateSummary');
+      var selectedCount = WORK.candidates.filter(function(c) { return c.selected; }).length;
+      var visible = getVisibleCandidates();
+
+      summary.className = 'notice ' + (WORK.candidates.length ? 'info' : '');
+      summary.textContent = WORK.candidates.length
+        ? WORK.candidates.length + ' Kandidaten importiert · ' + selectedCount + ' ausgewählt · ' + visible.length + ' sichtbar.'
+        : 'Noch keine Kandidaten importiert.';
+
+      if (!visible.length) {
+        list.innerHTML = '<div class="notice">Keine Kandidaten für diesen Filter.</div>';
+        return;
+      }
+
+      list.innerHTML = visible.map(candidateHtml).join('');
+    }
+
+    function candidateHtml(c) {
+      var potentialClass = c.sopPotential === 'hoch' ? 'high' : (c.sopPotential === 'niedrig' ? 'low' : 'medium');
+      var tags = ['Potenzial: ' + c.sopPotential].concat(c.contexts || []);
+      return '' +
+        '<article class="candidate ' + (c.selected ? 'selected' : '') + '">' +
+          '<div><input type="checkbox" ' + (c.selected ? 'checked' : '') + ' onchange="toggleCandidate(\'' + escAttr(c.id) + '\', this.checked)"></div>' +
+          '<div>' +
+            '<h3>' + esc(c.title) + '</h3>' +
+            (c.shortDescription ? '<p>' + esc(c.shortDescription) + '</p>' : '') +
+            '<div class="kv">' +
+              '<b>Problem</b><span>' + esc(c.problemSolved || '—') + '</span>' +
+              '<b>Root Cause</b><span>' + esc(c.rootCause || '—') + '</span>' +
+              '<b>Muster</b><span>' + esc(c.solutionPattern || '—') + '</span>' +
+              '<b>Wiederverwendbar</b><span>' + esc(c.whyReusable || '—') + '</span>' +
+            '</div>' +
+            '<div class="tag-row">' + tags.map(function(t, i) {
+              return '<span class="tag ' + (i === 0 ? potentialClass : '') + '">' + esc(t) + '</span>';
+            }).join('') + '</div>' +
+          '</div>' +
+        '</article>';
+    }
+
+    function escAttr(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, '\\&#39;').replace(/"/g, '&quot;');
+    }
+
+    function toggleCandidate(id, checked) {
+      var c = WORK.candidates.find(function(item) { return item.id === id; });
+      if (!c) return;
+      c.selected = !!checked;
+      renderCandidates();
+      rebuildSopPrompt();
+    }
+
+    function selectAllVisible(checked) {
+      var ids = getVisibleCandidates().map(function(c) { return c.id; });
+      WORK.candidates.forEach(function(c) {
+        if (ids.indexOf(c.id) >= 0) c.selected = !!checked;
+      });
+      renderCandidates();
+      rebuildSopPrompt();
+      toast(checked ? 'Sichtbare Kandidaten ausgewählt.' : 'Sichtbare Kandidaten abgewählt.');
+    }
+
+    function rebuildSopPrompt() {
+      var selected = WORK.candidates.filter(function(c) { return c.selected; });
+      var outputMode = document.getElementById('outputMode').value || 'markdown-files';
+      var lang = document.getElementById('outputLanguage').value || 'de';
+      var info = document.getElementById('sopInfo');
+
+      if (!selected.length) {
+        document.getElementById('sopPrompt').value = '';
+        info.className = 'notice warn';
+        info.textContent = WORK.candidates.length ? 'Wähle mindestens einen Kandidaten aus.' : 'Noch kein Handoff importiert.';
+        return;
+      }
+
+      var selectionPayload = {
+        format: 'sop-forge-selection-v1',
+        sourceChatTitle: WORK.meta ? WORK.meta.title : '',
+        selectedCount: selected.length,
+        outputPreferences: {
+          language: lang,
+          format: outputMode,
+          includeChecklists: true,
+          includeFailureModes: true,
+          includeReusablePromptBlock: true
+        },
+        selectedCandidates: selected.map(function(c) {
+          return {
+            id: c.id,
+            title: c.title,
+            shortDescription: c.shortDescription,
+            problemSolved: c.problemSolved,
+            rootCause: c.rootCause,
+            solutionPattern: c.solutionPattern,
+            whyReusable: c.whyReusable,
+            contexts: c.contexts,
+            sopPotential: c.sopPotential,
+            evidence: c.evidence
+          };
+        })
+      };
+
+      var outputInstructions = outputMode === 'canvas'
+        ? 'Gib zusätzlich zu den SOPs einen kompakten Obsidian-Canvas-Plan aus: Nodes, Kanten, Gruppierung und Dateinamen-Vorschläge. Nutze dafür einen eigenen JSON-Codeblock.'
+        : outputMode === 'codeblocks'
+          ? 'Gib jede SOP in einem eigenen Markdown-Codeblock aus. Kein Fließtext außerhalb der Codeblöcke, außer eine kurze Überschrift pro SOP.'
+          : 'Gib jede SOP als eigene Markdown-Datei aus. Nutze pro Datei einen Codeblock mit einem Dateinamen-Hinweis direkt davor.';
+
+      var prompt = [
+        'Erstelle aus den folgenden ausgewählten SOP-Kandidaten Standardized Operational Procedures.',
+        '',
+        'Arbeite streng auf Basis des JSONs. Erfinde keine zusätzlichen Fälle.',
+        'Sprache der SOPs: ' + (lang === 'de' ? 'Deutsch' : 'Englisch') + '.',
+        '',
+        'Ausgabe-Regel:',
+        outputInstructions,
+        '',
+        'Jede SOP soll diese Struktur haben:',
+        '',
+        '# SOP: [Titel]',
+        '',
+        '## Zweck',
+        'Wofür ist diese SOP da?',
+        '',
+        '## Auslöser',
+        'Wann soll diese SOP angewendet werden?',
+        '',
+        '## Problem',
+        'Welches wiederkehrende Problem wird gelöst?',
+        '',
+        '## Root Cause',
+        'Warum entsteht dieses Problem typischerweise?',
+        '',
+        '## Vorgehen',
+        '1. Konkreter Schritt',
+        '2. Konkreter Schritt',
+        '3. Konkreter Schritt',
+        '',
+        '## Prüfkriterien',
+        'Woran erkenne ich, dass die SOP erfolgreich angewendet wurde?',
+        '',
+        '## Häufige Fehler',
+        '- Fehler',
+        '- Gegenmaßnahme',
+        '',
+        '## Wiederverwendbarer Prompt-Baustein',
+        'Falls passend: ein direkt kopierbarer Prompt.',
+        '',
+        'Hier ist das Auswahl-JSON:',
+        JSON.stringify(selectionPayload, null, 2)
+      ].join('\n');
+
+      document.getElementById('sopPrompt').value = prompt;
+      info.className = 'notice success';
+      info.textContent = 'SOP-Prompt erzeugt mit ' + selected.length + ' ausgewählten Kandidaten.';
+    }
+
+    function copyById(id) {
+      var el = document.getElementById(id);
+      if (!el || !el.value) {
+        toast('Nichts zum Kopieren vorhanden.');
+        return;
+      }
+      copyText(el.value);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          toast('Kopiert.');
+        }).catch(function() {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Kopiert.');
+      } catch (e) {
+        toast('Kopieren fehlgeschlagen.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function clearWorkspace() {
+      if (!confirm('Aktuellen Workspace wirklich leeren? Es wird nichts dauerhaft gespeichert.')) return;
+      WORK = defaultWork();
+      currentFilter = 'all';
+      document.getElementById('sourceJson').value = '';
+      document.getElementById('jsonFile').value = '';
+      document.getElementById('analysisPrompt').value = '';
+      document.getElementById('handoffJson').value = '';
+      document.getElementById('sopPrompt').value = '';
+      document.getElementById('metaStats').innerHTML = '';
+      document.getElementById('handoffStats').innerHTML = '';
+      document.getElementById('candidateList').innerHTML = '';
+      document.getElementById('candidateSummary').className = 'notice';
+      document.getElementById('candidateSummary').textContent = 'Noch keine Kandidaten importiert.';
+      document.getElementById('conversationPickerWrap').style.display = 'none';
+      document.getElementById('goAnalysisBtn').disabled = true;
+      document.getElementById('goCandidatesBtn').disabled = true;
+      setExportStatus('', 'Noch kein Export vorbereitet.');
+      setHandoffStatus('', 'Noch kein Handoff importiert.');
+      document.getElementById('analysisInfo').className = 'notice';
+      document.getElementById('analysisInfo').textContent = 'Noch kein Analyse-Prompt erzeugt.';
+      document.getElementById('sopInfo').className = 'notice';
+      document.getElementById('sopInfo').textContent = 'Noch kein SOP-Prompt erzeugt.';
+      renderFilterPills();
+      switchTab('export');
+      toast('Workspace geleert.');
+    }
+
+    function insertTinyDemoExport() {
+      var demo = {
+        title: 'Demo-Chat: Gist-Sync Bugfix',
+        mapping: {
+          a: { message: { author: { role: 'user' }, create_time: 1, content: { parts: ['Meine App verliert nach dem Pull Daten. Ich glaube, der Gist überschreibt lokal alles.'] } } },
+          b: { message: { author: { role: 'assistant' }, create_time: 2, content: { parts: ['Das ist ein Last-Write-Wins-Problem. Wir brauchen Merge per ID, Tombstones für Löschungen und einen getrennten persistLocalOnly-Pfad.'] } } },
+          c: { message: { author: { role: 'user' }, create_time: 3, content: { parts: ['Okay, daraus sollte ich später eine SOP machen: nie Pull blind übernehmen, erst Konflikt- und Merge-Logik prüfen.'] } } }
+        }
+      };
+      document.getElementById('sourceJson').value = JSON.stringify(demo, null, 2);
+      toast('Demo-Export eingefügt.');
+    }
+
+    function insertDemoHandoff() {
+      var demo = {
+        format: 'sop-forge-analysis-v1',
+        chatSummary: 'Im Chat wurde ein Datenverlust-Risiko beim Gist-Pull analysiert und in ein wiederholbares Sync-Prüfmuster übersetzt.',
+        candidates: [
+          {
+            id: 'gist-pull-nicht-blind-uebernehmen',
+            title: 'Gist-Pull nie blind übernehmen',
+            shortDescription: 'Vor einem Pull muss geprüft werden, ob Remote neuer, leer, konfliktbehaftet oder nur identisch ist.',
+            problemSolved: 'Lokale Daten können verloren gehen, wenn der Remote-Gist blind über den lokalen State geschrieben wird.',
+            rootCause: 'Push/Pull wurde als Backup-Replace statt als Merge-Entscheidung behandelt.',
+            solutionPattern: 'Remote laden, Freshness prüfen, lokalen Leerstand erkennen, Merge-Zielstand berechnen und nur bei Bedarf übernehmen oder pushen.',
+            whyReusable: 'Dieses Muster gilt für alle local-first Single-File-Apps mit Gist-Sync.',
+            contexts: ['coding', 'gist-sync', 'local-first'],
+            sopPotential: 'hoch',
+            evidence: [{ source: 'Demo-Chat', summary: 'Nutzer beschreibt Datenverlust nach Pull; Lösung ist konfliktbewusster Merge.' }]
+          },
+          {
+            id: 'tombstones-fuer-loeschungen',
+            title: 'Tombstones für sync-stabile Löschungen verwenden',
+            shortDescription: 'Gelöschte Objekte brauchen deletedIds, sonst resurrecten sie beim nächsten Merge.',
+            problemSolved: 'Gelöschte Karten oder Objekte tauchen nach dem Sync wieder auf.',
+            rootCause: 'Remote enthält das Objekt noch und der Merge kennt die Löschabsicht nicht.',
+            solutionPattern: 'Beim Löschen ID in deletedIds eintragen, Merge per isDeleted filtern, Tombstones später prunen.',
+            whyReusable: 'Jede mehrgerätefähige App mit Merge braucht stabile Löschsemantik.',
+            contexts: ['coding', 'sync', 'state'],
+            sopPotential: 'hoch',
+            evidence: [{ source: 'Demo-Chat', summary: 'Assistant nennt Tombstones als Schutz vor Resurrection-Bugs.' }]
+          }
+        ]
+      };
+      document.getElementById('handoffJson').value = JSON.stringify(demo, null, 2);
+      toast('Demo-Handoff eingefügt.');
+    }
+  </script>
+</body>
+</html>
